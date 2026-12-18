@@ -81,8 +81,25 @@ const contactLinks = [
   { label: 'Correo', value: profile.email, href: `mailto:${profile.email}`, icon: '✉' },
 ];
 
-const App = () => (
-  <>
+const App = () => {
+  const [menuOpen, setMenuOpen] = React.useState(false);
+  const [showScrollTop, setShowScrollTop] = React.useState(false);
+
+  React.useEffect(() => {
+    const updateScrollTopVisibility = () => {
+      setShowScrollTop(window.scrollY > 300);
+    };
+
+    window.addEventListener('scroll', updateScrollTopVisibility, { passive: true });
+    updateScrollTopVisibility();
+
+    return () => {
+      window.removeEventListener('scroll', updateScrollTopVisibility);
+    };
+  }, []);
+
+  return (
+    <>
     <header className="topbar">
       <div className="topbar__inner">
         <a href="#inicio" className="brand" aria-label="Inicio">
@@ -90,7 +107,23 @@ const App = () => (
           <span>GCF</span>
         </a>
 
-        <nav className="nav" aria-label="Navegación principal">
+        <button
+          className="mobile-menu-toggle"
+          type="button"
+          aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={menuOpen}
+          aria-controls="main-navigation"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
+        </button>
+
+        <nav
+          id="main-navigation"
+          className={`nav${menuOpen ? ' nav--open' : ''}`}
+          aria-label="Navegación principal"
+          onClick={() => setMenuOpen(false)}
+        >
           <a href="#sobre-mi">Sobre mí</a>
           <a href="#formacion">Formación</a>
           <a href="#proyectos">Proyectos</a>
@@ -205,7 +238,7 @@ const App = () => (
       <section id="proyectos" className="section">
         <div className="section-header">
           <h2>Proyectos</h2>
-          <p>Casos ficticios para visualizar el portfolio</p>
+          <p>Proyectos en desarrollo</p>
         </div>
 
         <div className="projects-grid">
@@ -260,5 +293,17 @@ const App = () => (
     <footer>
       © {new Date().getFullYear()} {profile.name}. Todos los derechos reservados.
     </footer>
-  </>
-);
+    {showScrollTop && (
+      <button
+        className="back-to-top"
+        type="button"
+        aria-label="Volver al inicio"
+        title="Volver al inicio"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      >
+        ↑
+      </button>
+    )}
+    </>
+  );
+};
